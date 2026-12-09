@@ -1,6 +1,7 @@
 import os
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import FileResponse
+from starlette.background import BackgroundTask
 from sqlalchemy.orm import Session
 from datetime import datetime
 from ..database import get_db
@@ -94,13 +95,14 @@ async def export_summary_pdf(
         }
     )
     
-    # 3. Trả về file
+    # 3. Trả về file & tự xóa file tạm sau khi tải xong
     filename = os.path.basename(pdf_path)
     return FileResponse(
         path=pdf_path,
         media_type='application/pdf',
         filename=filename,
-        headers={"Content-Disposition": f"attachment; filename={filename}"}
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+        background=BackgroundTask(lambda p=pdf_path: os.path.exists(p) and os.remove(p)),
     )
 
 @router.post("/quiz/export/pdf")
@@ -129,11 +131,12 @@ async def export_quiz_pdf(
         include_answers=include_answers
     )
     
-    # 3. Trả về file
+    # 3. Trả về file & tự xóa file tạm sau khi tải xong
     filename = os.path.basename(pdf_path)
     return FileResponse(
         path=pdf_path,
         media_type='application/pdf',
         filename=filename,
-        headers={"Content-Disposition": f"attachment; filename={filename}"}
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+        background=BackgroundTask(lambda p=pdf_path: os.path.exists(p) and os.remove(p)),
     )

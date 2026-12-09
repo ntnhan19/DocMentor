@@ -19,7 +19,11 @@ from ..config import settings
 logger = logging.getLogger(__name__)
 
 try:
-    supabase: Client = create_client(settings.SUPABASE_URL, settings.SUPABASE_KEY)
+    supabase: Optional[Client] = (
+        create_client(settings.SUPABASE_URL, settings.SUPABASE_KEY)
+        if settings.SUPABASE_URL and settings.SUPABASE_KEY
+        else None
+    )
 except Exception as e:
     logger.error(f"Failed to initialize Supabase client: {e}")
     supabase = None
@@ -32,64 +36,62 @@ class DocumentService:
         user: User,
         title: Optional[str] = None
     ) -> Document:
-        """Upload and save document to Supabase Storage"""
-        
-        if not supabase:
-            raise HTTPException(status_code=503, detail="Storage service unavailable")
+        """Upload document to Supabase Storage (or local UPLOAD_DIR fallback in dev)."""
+        import os
 
         # 1. Validate file
         file_ext = validate_file_type(file.filename)
-        # Đọc file vào bộ nhớ (lưu ý: serverless function thường giới hạn RAM, file < 50MB thì ổn)
-        content = await file.read() 
+        content = await file.read()
         file_size = len(content)
         validate_file_size(file_size)
-        
-        # 2. Generate unique path
-        unique_filename = f"user_{user.id}/{generate_unique_filename(user.id, file.filename)}"
-        
-        # 3. Detect MIME type chính xác
+
+        unique_name = generate_unique_filename(user.id, file.filename)
+        unique_filename = f"user_{user.id}/{unique_name}"
         mime_type = file.content_type or mimetypes.guess_type(file.filename)[0] or "application/octet-stream"
 
-        try:
-            logger.info(f"⬆️ Uploading to Supabase: {unique_filename} ({file_size} bytes)")
-            
-            # ✅ Upload to Bucket
-            # upsert=True giúp ghi đè nếu file tên trùng (dù đã có timestamp để tránh)
-            res = supabase.storage.from_(settings.SUPABASE_BUCKET).upload(
-                path=unique_filename,
-                file=content,
-                file_options={"content-type": mime_type, "upsert": "true"}
-            )
-            
-            # ✅ Get Public URL
-            project_url = settings.SUPABASE_URL
-            bucket_name = settings.SUPABASE_BUCKET
-            # Tạo URL thủ công để đảm bảo chính xác 100%
-            public_url = f"{project_url}/storage/v1/object/public/{bucket_name}/{unique_filename}"
-            
-            logger.info(f"✅ Generated Public URL: {public_url}")
+        if supabase:
+            try:
+                logger.info(f"⬆️ Uploading to Supabase: {unique_filename} ({file_size} bytes)")
+                supabase.storage.from_(settings.SUPABASE_BUCKET).upload(
+                    path=unique_filename,
+                    file=content,
+                    file_options={"content-type": mime_type, "upsert": "true"},
+                )
+                public_url = f"{settings.SUPABASE_URL}/storage/v1/object/public/{settings.SUPABASE_BUCKET}/{unique_filename}"
+                storage_provider = "supabase"
+                saved_path = public_url
+            except Exception as e:
+                logger.error(f"❌ Supabase Upload Error: {e}")
+                raise HTTPException(
+                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    detail=f"Upload failed: {e}",
+                )
+        else:
+            # Local storage fallback when SUPABASE_URL is empty (local testing)
+            os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
+            local_path = os.path.abspath(os.path.join(settings.UPLOAD_DIR, unique_name))
+            with open(local_path, "wb") as f:
+                f.write(content)
+            storage_provider = "local"
+            saved_path = local_path
+            logger.info(f"💾 Saved uploaded file locally: {saved_path}")
 
-        except Exception as e:
-            logger.error(f"❌ Supabase Upload Error: {str(e)}")
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
-                detail=f"Upload failed: {str(e)}"
-            )
-        
         # 4. Save to DB
         document = Document(
             user_id=user.id,
             title=title or file.filename,
-            file_path=public_url, # Lưu URL công khai
-            file_type=file_ext[1:], # bỏ dấu chấm (.pdf -> pdf)
+            file_path=saved_path,
+            file_type=file_ext[1:],
             file_size=file_size,
-            metadata_={  
+            metadata_={
                 "original_filename": file.filename,
-                "storage_provider": "supabase",
-                "storage_path": unique_filename, # Lưu path để sau này xóa file
-                "mime_type": mime_type
+                "storage_provider": storage_provider,
+                "storage_path": unique_filename if supabase else saved_path,
+                "mime_type": mime_type,
+                "processing_status": "queued",
+                "processing_progress": 0,
             },
-            processed=False
+            processed=False,
         )
         
         db.add(document)
@@ -175,10 +177,11 @@ class DocumentService:
         metadata: Optional[Dict] = None
     ) -> Document:
         document = DocumentService.get_document_by_id(db, document_id, user)
-        if title: document.title = title
+        if title:
+            document.title = title
         if metadata:
-            if not document.metadata_: document.metadata_ = {}
-            document.metadata_.update(metadata)
+            # Reassign a new dict so SQLAlchemy detects JSON column changes
+            document.metadata_ = {**(document.metadata_ or {}), **metadata}
         db.commit()
         db.refresh(document)
         return document
@@ -210,19 +213,27 @@ class DocumentService:
         """Delete document from DB and Supabase"""
         document = DocumentService.get_document_by_id(db, document_id, user)
         
-        # 1. Delete from Supabase
+        # 1. Delete from Supabase or local disk
         try:
-            storage_path = document.metadata_.get("storage_path") if document.metadata_ else None
-            
-            if storage_path and supabase:
-                # Supabase remove takes a list of paths
+            import os
+            meta = document.metadata_ or {}
+            storage_path = meta.get("storage_path")
+            if meta.get("storage_provider") == "local" and storage_path and os.path.exists(storage_path):
+                os.remove(storage_path)
+            elif storage_path and supabase:
                 supabase.storage.from_(settings.SUPABASE_BUCKET).remove([storage_path])
                 logger.info(f"🗑️ Deleted from Supabase: {storage_path}")
         except Exception as e:
-            logger.error(f"⚠️ Failed to delete from Supabase: {e}")
-            # Vẫn tiếp tục xóa trong DB để tránh rác data
+            logger.error(f"⚠️ Failed to delete stored file: {e}")
         
-        # 2. Delete from DB
+        # 2. Delete vectors from Pinecone (prevent orphan vectors)
+        try:
+            from .embedding_service_gemini import get_embedding_service
+            get_embedding_service().delete_document_chunks(document_id)
+        except Exception as e:
+            logger.error(f"⚠️ Failed to delete vectors from Pinecone for doc {document_id}: {e}")
+
+        # 3. Delete from DB
         db.delete(document)
         db.commit()
         return True

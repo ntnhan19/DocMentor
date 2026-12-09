@@ -1,34 +1,70 @@
+from contextlib import asynccontextmanager
+import logging
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .database import engine, Base
-from .config import settings
-from .routers import auth, documents, query, analysis, analytics, conversations, guest, user_dashboard, folders
-import os
-import logging
+from sqlalchemy import text
 
-logging.basicConfig()
-logging.getLogger("sqlalchemy.engine").setLevel(logging.INFO)
+from .config import settings
+from .database import SessionLocal
+from .services.ingestion_queue import ingestion_queue
+from .routers import (
+    analysis,
+    analytics,
+    auth,
+    conversations,
+    documents,
+    folders,
+    guest,
+    query,
+    user_dashboard,
+)
+
+logging.basicConfig(level=logging.INFO)
+logging.getLogger("sqlalchemy.engine").setLevel(
+    logging.INFO if settings.ENVIRONMENT == "development" else logging.WARNING
+)
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        db = SessionLocal()
+        db.execute(text("SELECT 1"))
+        db.close()
+        logger.info("Database connected successfully")
+    except Exception as e:
+        logger.error(f"Database connection failed on startup: {e}")
+
+    await ingestion_queue.start()
+    try:
+        yield
+    finally:
+        await ingestion_queue.stop()
+
 
 app = FastAPI(
     title="DocMentor API",
     description="AI Agent for Document Retrieval and Analysis",
-    version="1.0.0",
+    version="1.1.0",
     docs_url="/docs",
-    redoc_url="/redoc"
+    redoc_url="/redoc",
+    lifespan=lifespan,
 )
 
 allowed_origins = [
-    # Local development
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:5174",
-
-    # Production frontend
     "https://doc-mentor-one.vercel.app",
-
-    # Backend (Render)
     "https://docmentor-api.onrender.com",
 ]
+
+frontend_url = settings.FRONTEND_URL or os.getenv("FRONTEND_URL", "")
+if frontend_url and frontend_url not in allowed_origins:
+    allowed_origins.append(frontend_url)
 
 app.add_middleware(
     CORSMiddleware,
@@ -38,32 +74,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Thêm FRONTEND_URL từ env nếu có
-if os.getenv("FRONTEND_URL"):
-    frontend_url = os.getenv("FRONTEND_URL")
-    if frontend_url not in allowed_origins:
-        allowed_origins.append(frontend_url)
-
-# Trong development, cho phép tất cả origins (tắt credentials)
-if settings.ENVIRONMENT == "production":
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=allowed_origins, 
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
-else:
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=allowed_origins,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
-
-# Include routers
-app.include_router(auth.router) 
+app.include_router(auth.router)
 app.include_router(documents.router)
 app.include_router(query.router)
 app.include_router(analysis.router)
@@ -73,47 +84,28 @@ app.include_router(guest.router)
 app.include_router(user_dashboard.router)
 app.include_router(folders.router)
 
+
 @app.get("/")
 def read_root():
     return {
         "message": "Welcome to DocMentor API",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "status": "running",
         "docs": "/docs",
-            "features": {
+        "features": {
             "auth": "/auth",
             "documents": "/documents",
             "query": "/query (RAG with Gemini)",
             "analysis": "/analysis (Summary, Concepts, Quiz)",
-            "analytics": "/analytics (popular, ... )"
-        }
+            "analytics": "/analytics (popular, ...)",
+        },
     }
+
 
 @app.get("/health")
 def health_check():
-    """Health check endpoint - không cần DB connection"""
     return {
         "status": "healthy",
         "environment": settings.ENVIRONMENT,
-        "ai": "Gemini 2.5 Flash"
+        "ai": settings.GEMINI_MODEL,
     }
-
-# ===================================
-# Startup event - Test DB connection
-# ===================================
-@app.on_event("startup")
-async def startup_event():
-    """Test database connection on startup"""
-    try:
-        # Test database connection
-        from sqlalchemy import text
-        from .database import SessionLocal
-        
-        db = SessionLocal()
-        db.execute(text("SELECT 1"))
-        db.close()
-        print("✅ Database connected successfully")
-    except Exception as e:
-        print(f"❌ Database connection failed: {str(e)}")
-        # Không raise exception để server vẫn chạy được
-        # raise e

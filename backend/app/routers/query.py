@@ -11,7 +11,7 @@ from ..models.conversation import Conversation
 from ..models.user import User
 from ..models.document import Query as QueryModel
 from ..schemas.query import QueryRequest, QueryResponse, QueryHistory, QueryFeedbackCreate
-from ..services.rag_service_gemini import RAGServiceGemini
+from ..services.rag_service_gemini import get_rag_service
 from ..utils.security import get_current_user
 
 router = APIRouter(prefix="/query", tags=["Query & RAG"])
@@ -46,7 +46,7 @@ async def query_documents(
                 detail="Conversation not found or not owned by you"
             )
 
-    rag_service = RAGServiceGemini()
+    rag_service = get_rag_service()
 
     async def stream_generator():
         async for chunk in rag_service.query_documents_stream(
@@ -94,7 +94,7 @@ def get_query_history(
         db.query(QueryModel)
         .options(
             selectinload(QueryModel.documents),   # Đảm bảo QueryModel có relationship 'documents'
-            selectinload(QueryModel.feedbacks),   # Đảm bảo QueryModel có relationship 'feedbacks'
+            joinedload(QueryModel.feedback),      # Quan hệ 1-1 'feedback' trên QueryModel
             joinedload(QueryModel.user),          # Đảm bảo QueryModel có relationship 'user'
         )
         .filter(QueryModel.user_id == current_user.id)

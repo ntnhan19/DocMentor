@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiEdit2, FiX } from "react-icons/fi";
+import { FiEdit2, FiX, FiExternalLink } from "react-icons/fi";
 
 import { documentService } from "@/services/document/documentService";
 import { Document, Folder } from "@/types/document.types";
@@ -15,6 +15,7 @@ import { Pagination } from "@/components/common/Pagination/Pagination";
 import { useDebounce } from "@/hooks/common/useDebounce";
 import Button from "@/components/common/Button";
 import { DocumentUploadModal } from "@/features/documents/components/user/DocumentUploadModal";
+import { DocumentViewer } from "@/features/documents/components/user/DocumentViewer";
 import { FolderManager } from "@/features/documents/components/user/FolderManager";
 
 type ViewMode = "grid" | "list";
@@ -54,6 +55,15 @@ const DocumentsPage: React.FC = () => {
   });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState("");
+  const [previewDoc, setPreviewDoc] = useState<Document | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreviewDoc(null);
+    };
+    if (previewDoc) window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [previewDoc]);
 
   // Fetch folders
   const fetchFolders = useCallback(async () => {
@@ -267,32 +277,32 @@ const DocumentsPage: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen p-4 pb-32 bg-black md:p-6 lg:p-8 animate-in fade-in duration-700">
-      {/* Header - Apple Minimalist */}
-      <div className="relative p-8 mb-8 overflow-hidden border border-white/5 rounded-3xl bg-white/[0.02] md:p-10">
+    <div className="relative min-h-full p-2 pb-28 bg-transparent md:p-4 lg:p-6 animate-fade-in">
+      {/* Header */}
+      <div className="relative p-8 mb-8 overflow-hidden border border-white/[0.08] rounded-3xl bg-[#111117]/80 backdrop-blur-xl md:p-10">
         <div className="relative z-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div>
-            <h1 className="flex items-center gap-4 mb-3 text-3xl font-bold text-white md:text-4xl tracking-tight">
-              <FiEdit2 className="w-8 h-8 text-white/40" /> Thư viện tài liệu
+            <h1 className="flex items-center gap-4 mb-3 text-3xl font-bold text-zinc-100 md:text-4xl tracking-tight">
+              <FiEdit2 className="w-7 h-7 text-indigo-400" /> Thư viện tài liệu
             </h1>
-            <p className="max-w-2xl text-[15px] font-medium text-apple-primary-muted">
+            <p className="max-w-2xl text-[15px] font-normal text-zinc-400">
               Quản lý và tìm kiếm tài liệu của bạn một cách dễ dàng trong không gian làm việc tập trung.
             </p>
           </div>
           <div className="flex items-center gap-4">
             <Button
               onClick={() => setIsUploadModalOpen(true)}
-              className="bg-white hover:bg-white/90 text-black px-6 h-11 rounded-full font-bold shadow-2xl shadow-white/10 transition-all duration-300 active:scale-95"
+              className="bg-indigo-500 hover:bg-indigo-400 text-white px-6 h-11 rounded-xl font-semibold shadow-lg shadow-indigo-500/20 transition-all duration-200 active:scale-95"
             >
               + Tải lên tài liệu
             </Button>
-            <div className="flex items-center p-1.5 border border-white/10 bg-white/[0.05] rounded-[14px]">
+            <div className="flex items-center p-1 border border-white/10 bg-[#16161f] rounded-xl">
               <button
                 onClick={() => setViewMode("grid")}
-                className={`p-2.5 rounded-lg transition-all duration-300 ${
+                className={`p-2.5 rounded-lg transition-all duration-200 ${
                   viewMode === "grid"
-                    ? "bg-white text-black shadow-lg"
-                    : "text-white/30 hover:text-white/70"
+                    ? "bg-zinc-800 text-zinc-100 shadow-sm"
+                    : "text-zinc-400 hover:text-zinc-100"
                 }`}
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -302,10 +312,10 @@ const DocumentsPage: React.FC = () => {
               <div className="w-px h-5 mx-1 bg-white/10"></div>
               <button
                 onClick={() => setViewMode("list")}
-                className={`p-2.5 rounded-lg transition-all duration-300 ${
+                className={`p-2.5 rounded-lg transition-all duration-200 ${
                   viewMode === "list"
-                    ? "bg-white text-black shadow-lg"
-                    : "text-white/30 hover:text-white/70"
+                    ? "bg-zinc-800 text-zinc-100 shadow-sm"
+                    : "text-zinc-400 hover:text-zinc-100"
                 }`}
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -372,6 +382,7 @@ const DocumentsPage: React.FC = () => {
                 onCancelEdit={handleCancelEdit}
                 onEditingTitleChange={setEditingTitle}
                 onView={handleViewDocument}
+                onPreview={setPreviewDoc}
               />
             ) : (
               <DocumentList
@@ -384,6 +395,7 @@ const DocumentsPage: React.FC = () => {
                 onCancelEdit={handleCancelEdit}
                 onEditingTitleChange={setEditingTitle}
                 onView={handleViewDocument}
+                onPreview={setPreviewDoc}
               />
             )}
             <div className="mt-8">
@@ -396,6 +408,60 @@ const DocumentsPage: React.FC = () => {
           </>
         )}
       </div>
+
+      {/* Interactive File Content Preview Modal */}
+      {previewDoc && (
+        <div
+          onClick={() => setPreviewDoc(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-black/75 backdrop-blur-md animate-fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-5xl bg-[#101016] border border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col"
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between gap-4 px-6 py-4 bg-[#14141c] border-b border-white/[0.08]">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2.5">
+                  <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
+                    {previewDoc.type}
+                  </span>
+                  <h3 className="text-base md:text-lg font-bold text-zinc-100 truncate">
+                    {previewDoc.title}
+                  </h3>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const id = String(previewDoc.id);
+                    setPreviewDoc(null);
+                    handleViewDocument(id);
+                  }}
+                  className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-zinc-200 bg-white/[0.06] hover:bg-white/10 border border-white/10 rounded-xl transition-all"
+                >
+                  <FiExternalLink className="w-3.5 h-3.5 text-indigo-400" />
+                  <span>Mở chi tiết</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewDoc(null)}
+                  className="p-2 text-zinc-400 hover:text-white hover:bg-white/[0.08] rounded-xl transition-all"
+                  title="Đóng (Esc)"
+                >
+                  <FiX className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Embedded Universal Viewer */}
+            <div className="p-3 md:p-4 bg-[#09090b]">
+              <DocumentViewer document={previewDoc} heightClass="h-[72vh]" />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Upload Modal */}
       <DocumentUploadModal

@@ -6,9 +6,13 @@ from datetime import datetime
 from fastapi import HTTPException, status
 from ..config import settings
 
+IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
+
+
 def validate_file_type(filename: str) -> str:
-    """Validate file type and return extension"""
-    allowed_extensions = settings.ALLOWED_EXTENSIONS.split(',')
+    """Validate file type and return extension (includes image formats for Multimodal RAG)."""
+    configured = {ext.strip().lower() for ext in settings.ALLOWED_EXTENSIONS.split(",") if ext.strip()}
+    allowed_extensions = sorted(configured | IMAGE_EXTENSIONS)
     file_ext = os.path.splitext(filename)[1].lower()
     
     if file_ext not in allowed_extensions:

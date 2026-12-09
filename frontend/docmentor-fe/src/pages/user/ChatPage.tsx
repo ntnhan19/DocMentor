@@ -121,8 +121,11 @@ const ChatPage: React.FC = () => {
   };
 
   return (
-    // ✅ FIX LAYOUT: Dùng fixed inset-0 để bao trọn màn hình, pt-16 để chừa chỗ cho Header
-    <div className="fixed inset-0 w-full bg-black pt-16 z-0 flex">
+    <div className="fixed inset-0 w-full bg-[#09090b] pt-16 z-0 flex">
+      {/* Subtle center ambient light */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-16 left-1/2 -translate-x-1/2 w-[680px] h-[340px] bg-indigo-500/[0.06] rounded-full blur-[130px]" />
+      </div>
       {/* 1. LEFT SIDEBAR */}
       {showSidebar && (
         <AppSidebar
@@ -147,40 +150,36 @@ const ChatPage: React.FC = () => {
           ${showSidebar && isRightSidebarOpen ? "lg:mr-80" : "mr-0"}
       `}
       >
-        {/* ✅ TOOLBAR: Chuyển sang Apple Glass & Monochrome */}
-        <div className="flex-shrink-0 flex items-center justify-between px-6 h-14 apple-glass border-b border-white/5 z-20">
-          {/* Nút Mở Sidebar Trái */}
-          <div className="flex items-center gap-2">
-            {showSidebar && !isLeftSidebarOpen && (
-              <button
-                onClick={() => setIsLeftSidebarOpen(true)}
-                className="flex items-center gap-2 px-3 py-1.5 text-[11px] font-bold text-white/40 bg-white/5 hover:bg-white/10 hover:text-white rounded-lg transition-all animate-fade-in uppercase tracking-wider"
-              >
-                <FiSidebar className="w-4 h-4" /> <span>Menu</span>
-              </button>
-            )}
-          </div>
+        {/* Floating sidebar reopen controls (no wasted empty toolbar strip!) */}
+        {showSidebar && !isLeftSidebarOpen && (
+          <button
+            onClick={() => setIsLeftSidebarOpen(true)}
+            className="absolute top-4 left-4 z-30 flex items-center gap-2 px-3.5 py-2 text-[12px] font-medium text-zinc-300 bg-[#15151d]/90 backdrop-blur-md border border-white/10 hover:border-indigo-500/40 hover:text-white rounded-xl transition-all shadow-lg"
+          >
+            <FiSidebar className="w-4 h-4 text-indigo-400" /> <span>Menu</span>
+          </button>
+        )}
 
-          {/* Nút Mở Sidebar Phải */}
-          <div className="flex items-center gap-2">
-            {!isRightSidebarOpen && (
-              <button
-                onClick={() => setIsRightSidebarOpen(true)}
-                className={`flex items-center gap-2 px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all animate-fade-in uppercase tracking-wider ${selectedDocuments.length > 0 ? "text-white bg-white/10 border border-white/10" : "text-white/40 bg-white/5 hover:text-white"}`}
-              >
-                <span>
-                  {selectedDocuments.length > 0
-                    ? `${selectedDocuments.length} Tài liệu`
-                    : "Ngữ cảnh"}
-                </span>
-                <FiSidebar className="w-4 h-4 transform rotate-180" />
-              </button>
-            )}
-          </div>
-        </div>
+        {showSidebar && !isRightSidebarOpen && (
+          <button
+            onClick={() => setIsRightSidebarOpen(true)}
+            className={`absolute top-4 right-4 z-30 flex items-center gap-2 px-3.5 py-2 text-[12px] font-medium rounded-xl transition-all backdrop-blur-md shadow-lg border ${
+              selectedDocuments.length > 0
+                ? "text-indigo-200 bg-indigo-500/15 border-indigo-500/30 hover:bg-indigo-500/25"
+                : "text-zinc-300 bg-[#15151d]/90 border-white/10 hover:border-indigo-500/40 hover:text-white"
+            }`}
+          >
+            <span>
+              {selectedDocuments.length > 0
+                ? `${selectedDocuments.length} Tài liệu`
+                : "Công cụ AI"}
+            </span>
+            <FiSidebar className="w-4 h-4 text-indigo-400 transform rotate-180" />
+          </button>
+        )}
 
-        {/* ✅ CHAT AREA: Đen tuyền, sạch sẽ */}
-        <div className="flex-1 min-h-0 relative bg-black">
+        {/* CHAT AREA */}
+        <div className="flex-1 min-h-0 relative z-10">
           <ChatContainer
             conversationId={
               isLoggedIn && !isGuestChat ? currentId : null

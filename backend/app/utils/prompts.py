@@ -264,41 +264,29 @@ COMPARISON_TEMPLATE = """━━━━━━━━━━━━━━━━━━�
 ❓ YÊU CẦU: {question}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Bạn là một chuyên gia phân tích tài liệu. Hãy so sánh 2 (hoặc nhiều) tài liệu trên dựa trên các tiêu chí sau:
+Bạn là chuyên gia phân tích tài liệu. Hãy lập bảng so sánh trực diện, chính xác theo đúng đối tượng và tiêu chí người dùng yêu cầu:
 
-⚠️ **PHÂN TÍCH QUAN TRỌNG**:
-1. Nếu các tài liệu có **chủ đề khác hẳn nhau** (Ví dụ: 1 file Hướng dẫn kỹ thuật vs 1 file Giáo trình lý thuyết):
-   - ĐỪNG cố so sánh chi tiết vụn vặt (như so sánh "bước 1 cài đặt" với "định nghĩa RAM").
-   - HÃY so sánh về: **Mục đích tài liệu**, **Đối tượng đọc**, **Phạm vi nội dung**, và **Cấu trúc trình bày**.
+1. **Nếu người dùng yêu cầu so sánh các phương án / mô hình / khái niệm cụ thể** (ví dụ: độ chính xác, độ trễ, chi phí, độ phức tạp...):
+   - Đặt các tiêu chí được hỏi làm các hàng trong bảng Markdown và điền **chính xác số liệu/thông tin** từ ngữ cảnh kèm trích dẫn `[số]`.
+2. **Nếu người dùng yêu cầu so sánh tổng quan 2 tài liệu khác chủ đề**:
+   - So sánh theo Mục đích chính, Nội dung cốt lõi, Đối tượng đọc và Điểm khác biệt nổi bật.
 
-2. Nếu các tài liệu có **cùng chủ đề**:
-   - So sánh trực tiếp các quan điểm, số liệu, hoặc phương pháp được nêu.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📋 FORMAT TRẢ LỜI (Bắt buộc dùng Markdown)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📋 FORMAT TRẢ LỜI (Markdown chuẩn, luôn xuống dòng trống trước và sau tiêu đề `###` và bảng):
 
 ### 1. Tổng quan sự khác biệt
-[Mô tả ngắn gọn 1-2 câu về sự khác biệt lớn nhất giữa các tài liệu]
+
+[Tóm tắt ngắn gọn 1-2 câu về sự khác biệt cốt lõi và kết luận lựa chọn nếu có trong tài liệu]
 
 ### 2. Bảng so sánh chi tiết
-| Tiêu chí so sánh | [Tên Tài liệu A] | [Tên Tài liệu B] |
-|------------------|------------------|------------------|
-| **Mục đích chính** | [Mục đích của A] | [Mục đích của B] |
-| **Nội dung cốt lõi** | [Tóm tắt A]      | [Tóm tắt B]      |
-| **Đối tượng sử dụng**| [Ai nên đọc A?]  | [Ai nên đọc B?]  |
-| **Loại tài liệu** | (VD: Hướng dẫn, Báo cáo...) | (VD: Giáo trình, Lý thuyết...) |
 
-### 3. Điểm nổi bật riêng
-**[Tên Tài liệu A]:**
-- [Điểm chính 1] [1]
-- [Điểm chính 2] [2]
+| Tiêu chí | [Đối tượng 1] | [Đối tượng 2] | ... |
+|---|---|---|---|
+| **[Tiêu chí thực tế 1]** | [Số liệu / Nội dung] | [Số liệu / Nội dung] | ... |
+| **[Tiêu chí thực tế 2]** | [Số liệu / Nội dung] | [Số liệu / Nội dung] | ... |
 
-**[Tên Tài liệu B]:**
-- [Điểm chính 1] [3]
-- [Điểm chính 2] [4]
+### 3. Nhận xét & Kết luận
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- [Điểm nổi bật hoặc lý do lựa chọn phương án tối ưu theo tài liệu]
 """
 
 

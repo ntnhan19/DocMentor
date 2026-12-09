@@ -63,7 +63,7 @@ const UserDashboardPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-black p-6 lg:p-12 pt-28 text-white">
+    <div className="min-h-full bg-transparent p-4 lg:p-8 text-zinc-100">
       {/* Header */}
       <div className="flex flex-col items-start justify-between gap-6 mb-12 md:flex-row md:items-end">
         <div>

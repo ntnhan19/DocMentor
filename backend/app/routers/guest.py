@@ -2,7 +2,7 @@
 """
 Guest access router - allows public to try limited features
 """
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 from typing import Optional
 import time
@@ -10,7 +10,7 @@ import time
 from ..database import get_db
 from ..models.document import Document
 from ..schemas.query import QueryRequest, QueryResponse
-from ..services.rag_service_gemini import RAGServiceGemini
+from ..services.rag_service_gemini import get_rag_service
 from datetime import datetime
 
 router = APIRouter(prefix="/guest", tags=["Guest Access"])
@@ -21,9 +21,20 @@ MAX_GUEST_REQUESTS = 5  # 5 requests per hour
 RATE_LIMIT_WINDOW = 3600  # 1 hour in seconds
 
 
+def _extract_client_ip(http_request: Request) -> str:
+    forwarded = http_request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return http_request.client.host if http_request.client else "unknown"
+
+
 def check_rate_limit(client_ip: str) -> bool:
-    """Simple rate limiting for guest users"""
+    """Simple bounded rate limiting for guest users."""
     current_time = time.time()
+    if len(guest_requests) > 2000:
+        expired = [ip for ip, (_, ts) in guest_requests.items() if current_time - ts > RATE_LIMIT_WINDOW]
+        for ip in expired:
+            guest_requests.pop(ip, None)
     
     if client_ip in guest_requests:
         count, timestamp = guest_requests[client_ip]
@@ -80,17 +91,13 @@ async def get_demo_documents(db: Session = Depends(get_db)):
 @router.post("/query", response_model=QueryResponse)
 async def guest_query(
     request: QueryRequest,
-    client_ip: str = "0.0.0.0",  # In production, get from request.client.host
+    http_request: Request,
     db: Session = Depends(get_db)
 ):
     """
-    Guest query endpoint with rate limiting
-    
-    Limitations:
-    - Max 5 queries per hour per IP
-    - Can only query demo documents
-    - No query history saved
+    Guest query endpoint with IP-based rate limiting.
     """
+    client_ip = _extract_client_ip(http_request)
     # Rate limiting
     if not check_rate_limit(client_ip):
         remaining_time = RATE_LIMIT_WINDOW - (time.time() - guest_requests[client_ip][1])
@@ -114,26 +121,13 @@ async def guest_query(
     
     valid_doc_ids = [doc.id for doc in demo_docs]
     
-    # Process query (without saving to database)
-    rag_service = RAGServiceGemini()
+    rag_service = get_rag_service()
     
     try:
-        # Create a mock user object for guest
-        from ..models.user import User, UserRole
-        guest_user = User(
-            id=0,
-            email="guest@docmentor.com",
-            hashed_password="",
-            role=UserRole.STUDENT
-        )
+        from ..utils.prompts import format_context, get_template_for_query, SYSTEM_INSTRUCTION
         
-        # Get answer but don't save query
-        from ..services.embedding_service_gemini import EmbeddingServiceGemini
-        from ..services.gemini_service import GeminiService
-        from ..utils.prompts import format_context, RAG_QUERY_TEMPLATE, SYSTEM_INSTRUCTION
-        
-        embedding_service = EmbeddingServiceGemini()
-        gemini_service = GeminiService()
+        embedding_service = rag_service.embedding_service
+        gemini_service = rag_service.gemini_service
         
         # Search
         matches = await embedding_service.search_similar_chunks(
@@ -142,7 +136,7 @@ async def guest_query(
             top_k=request.max_results
         )
         
-        if not matches or matches[0]['score'] < 0.3:
+        if not matches or matches[0]['score'] < 0.25:
             return {
                 "query_id": None,
                 "query_text": request.query_text,
@@ -156,25 +150,18 @@ async def guest_query(
         # Build context
         doc_map = {doc.id: doc for doc in demo_docs}
         context = format_context(matches, doc_map)
-        
-        # Generate answer
-        answer = await gemini_service.generate_answer(
-            query=request.query_text,
-            context=context,
-            system_instruction=SYSTEM_INSTRUCTION
+        prompt = get_template_for_query(request.query_text).format(
+            context=context, question=request.query_text
         )
         
-        # Format sources
-        sources = [
-            {
-                "document_id": m['document_id'],
-                "document_title": doc_map[m['document_id']].title,
-                "page_number": m.get('page_number'),
-                "similarity_score": round(m['score'], 3),
-                "text": m['text'][:200]
-            }
-            for m in matches
-        ]
+        # Generate answer & normalize citations
+        raw_answer = await gemini_service.generate_answer(
+            query=request.query_text,
+            context=context,
+            system_instruction=SYSTEM_INSTRUCTION,
+            prompt_override=prompt,
+        )
+        answer, sources = rag_service.extract_sources_from_response(raw_answer, matches, doc_map)
         
         return {
             "query_id": None,  # Not saved
@@ -194,8 +181,9 @@ async def guest_query(
 
 
 @router.get("/limits")
-async def get_guest_limits(client_ip: str = "0.0.0.0"):
+async def get_guest_limits(http_request: Request):
     """Check remaining guest queries"""
+    client_ip = _extract_client_ip(http_request)
     if client_ip in guest_requests:
         count, timestamp = guest_requests[client_ip]
         remaining = MAX_GUEST_REQUESTS - count

@@ -1,20 +1,16 @@
 #!/usr/bin/env bash
 set -o errexit
 
-echo "🔄 Starting build process..."
+echo "🔄 Starting Render production build..."
 
 echo "📦 Installing Python dependencies..."
 pip install --upgrade pip
 pip install -r requirements.txt
 
-echo "📁 Creating uploads directory..."
-mkdir -p uploads
+echo "📁 Creating runtime directories..."
+mkdir -p uploads exports
 
-echo "🗑️ Resetting database..."
-python reset_db.py
-
-echo "🗄️ Running database migrations..."
+echo "🗄️ Running database migrations (safe incremental upgrade)..."
 alembic upgrade head
-cd ..
 
 echo "✅ Build completed successfully!"

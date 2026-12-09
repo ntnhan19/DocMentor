@@ -20,7 +20,7 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({
   // 🔥 FIX CRASH: Kiểm tra dữ liệu đầu vào trước khi render
   if (!questions || questions.length === 0) {
     return (
-      <div className="flex flex-col h-full bg-[#141126] border-t border-white/5 animate-slide-up">
+      <div className="flex flex-col h-full bg-[#0d0d12] border-t border-white/5 animate-slide-up">
         <div className="flex items-center justify-between p-3 border-b border-white/5">
           <h4 className="text-xs font-bold text-red-400 uppercase">
             Lỗi tạo câu hỏi
@@ -75,7 +75,7 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({
 
   if (showResult) {
     return (
-      <div className="flex flex-col h-full bg-[#141126] border-t border-white/5 p-6 text-center animate-fade-in">
+      <div className="flex flex-col h-full bg-[#0d0d12] border-t border-white/5 p-6 text-center animate-fade-in">
         <h4 className="mb-4 text-lg font-bold text-white">Kết quả ôn tập</h4>
         <div className="flex items-center justify-center w-20 h-20 mx-auto mb-4 border-2 rounded-full bg-primary/20 text-primary border-primary">
           <span className="text-2xl font-bold">
@@ -100,7 +100,7 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({
   }
 
   return (
-    <div className="flex flex-col h-full bg-[#141126] border-t border-white/5 animate-slide-up">
+    <div className="flex flex-col h-full bg-[#0d0d12] border-t border-white/5 animate-slide-up">
       {/* Header */}
       <div className="flex items-center justify-between p-3 border-b border-white/5">
         <h4 className="text-xs font-bold text-purple-400 uppercase">

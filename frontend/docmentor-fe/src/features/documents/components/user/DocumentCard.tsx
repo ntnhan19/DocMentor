@@ -1,7 +1,7 @@
 import React from "react";
 import { Document } from "@/types/document.types";
 import { format } from "date-fns";
-import { FiEdit2, FiCheck, FiX } from "react-icons/fi";
+import { FiEdit2, FiCheck, FiX, FiEye } from "react-icons/fi";
 
 const formatBytes = (bytes: number, decimals = 2) => {
   if (bytes === 0) return "0 Bytes";
@@ -16,8 +16,8 @@ interface DocumentCardProps {
   document: Document;
   view: "grid" | "list";
   onDelete: (id: string) => void;
-  // ✅ Added onView prop
   onView: (id: string) => void;
+  onPreview?: (doc: Document) => void;
   isSelected: boolean;
   editingId?: string | null;
   editingTitle?: string;
@@ -52,7 +52,8 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
   document,
   view,
   onDelete,
-  onView, // ✅
+  onView,
+  onPreview,
   isSelected,
   
   editingId,
@@ -178,11 +179,26 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
               <p className="text-xs text-text-muted">{formattedDate}</p>
             </div>
             {!isEditing && (
-              <button
-                onClick={handleDeleteClick}
-                className="p-2 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 hover:border-red-500/50 opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110"
-                title="Xóa tài liệu"
-              >
+              <div className="flex items-center gap-2">
+                {onPreview && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPreview(document);
+                    }}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 hover:bg-indigo-500 hover:text-white text-xs font-semibold transition-all"
+                    title="Xem trước nội dung"
+                  >
+                    <FiEye className="w-4 h-4" />
+                    <span className="hidden sm:inline">Xem trước</span>
+                  </button>
+                )}
+                <button
+                  onClick={handleDeleteClick}
+                  className="p-2 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 hover:bg-red-500/20 hover:border-red-500/40 opacity-0 group-hover:opacity-100 transition-all duration-200"
+                  title="Xóa tài liệu"
+                >
                 <svg
                   className="w-5 h-5"
                   fill="none"
@@ -195,8 +211,9 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
                     strokeWidth={2}
                     d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                   />
-                </svg>
-              </button>
+                  </svg>
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -325,7 +342,21 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
               <span>{formattedDate}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="px-3 py-1 bg-white/10 border border-white/10 rounded-full text-white/70">
+              {onPreview && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onPreview(document);
+                  }}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 hover:bg-indigo-500 hover:text-white transition-all"
+                  title="Xem trước nhanh"
+                >
+                  <FiEye className="w-3.5 h-3.5" />
+                  <span>Xem trước</span>
+                </button>
+              )}
+              <div className="px-2.5 py-1 bg-white/[0.06] border border-white/10 rounded-full text-zinc-300">
                 {formatBytes(fileSize)}
               </div>
             </div>

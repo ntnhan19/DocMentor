@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from "react";
+import React, { useState, useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -54,10 +54,10 @@ const CitationBadge: React.FC<{
       onMouseLeave={() => setShowTooltip(false)}
     >
       <sup
-        className={`px-1.5 py-0.5 text-[10px] font-bold rounded-full cursor-help transition-all ${
+        className={`px-1.5 py-0.5 text-[10px] font-semibold rounded-md cursor-help transition-all border ${
           isUser
-            ? "bg-white/30 text-white"
-            : "bg-white text-black hover:bg-white/90"
+            ? "bg-white/20 text-white border-white/20"
+            : "bg-indigo-500/15 text-indigo-300 border-indigo-500/30 hover:bg-indigo-500 hover:text-white"
         }`}
       >
         {citation}
@@ -191,49 +191,12 @@ const MessageBubble = React.memo(
     const [copied, setCopied] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [editedText, setEditedText] = useState(message.text);
-    const [typingText, setTypingText] = useState("");
-    const [isTyping, setIsTyping] = useState(false);
-    const hasStartedTyping = useRef(false);
-
-    // ✅ Hiệu ứng Typewriter: CHỈ chạy cho tin nhắn AI vừa mới gửi xong
-    useEffect(() => {
-      const isNewAiMessage = !isUser && !isLoading && message.status === "sent" && !hasStartedTyping.current;
-      
-      if (isNewAiMessage && message.text) {
-        setIsTyping(true);
-        hasStartedTyping.current = true;
-
-        const words = message.text.split(" ");
-        let currentText = "";
-        let i = 0;
-
-        const interval = setInterval(() => {
-          if (i < words.length) {
-            currentText += (i === 0 ? "" : " ") + words[i];
-            setTypingText(currentText);
-            i++;
-          } else {
-            setIsTyping(false);
-            clearInterval(interval);
-          }
-        }, 15);
-
-        return () => clearInterval(interval);
-      } else {
-        // Nếu là tin nhắn User, tin nhắn đang Load, hoặc tin nhắn CŨ từ lịch sử
-        setTypingText(message.text || "");
-        setIsTyping(false);
-        // Đánh dấu đã "gõ" xong để không chạy lại hiệu ứng khi re-render
-        if (message.text) hasStartedTyping.current = true;
-      }
-    }, [isUser, isLoading, message.text, message.status]);
 
     const displayText = useMemo(() => {
-      const textToProcess = isTyping ? typingText : message.text;
-      return textToProcess
+      return (message.text || "")
         .replace(/\[(?:Nguồn|Source)\s*\d+:\s*.*?\]/gi, "")
         .trim();
-    }, [isTyping, typingText, message.text]);
+    }, [message.text]);
     const activeSources = useMemo(
       () => message.sources || [],
       [message.sources]
@@ -378,10 +341,10 @@ const MessageBubble = React.memo(
           </span>
 
           <div
-            className={`relative transition-all duration-500 ${
+            className={`relative transition-all duration-300 ${
               isUser
-                ? "px-5 py-3.5 bg-apple-surface-secondary/80 backdrop-blur-md text-apple-text-main rounded-[22px] rounded-tr-md shadow-sm border border-white/5"
-                : "w-full text-apple-text-main" // AI Bubble trong suốt hoàn toàn
+                ? "px-5 py-3.5 bg-[#1b1b28] text-zinc-100 rounded-2xl rounded-tr-sm shadow-md border border-indigo-500/20"
+                : "w-full text-zinc-100"
             }`}
           >
             {isLoading ? (
@@ -531,8 +494,8 @@ const MessageBubble = React.memo(
           )}
         </div>
         {isUser && (
-          <div className="flex items-center justify-center flex-shrink-0 w-8 h-8 mt-1 bg-white rounded-full shadow-sm border border-white/20">
-            <FiUser className="text-black w-4 h-4" />
+          <div className="flex items-center justify-center flex-shrink-0 w-8 h-8 mt-1 bg-indigo-500/20 border border-indigo-500/30 rounded-full shadow-sm">
+            <FiUser className="text-indigo-300 w-4 h-4" />
           </div>
         )}
       </div>

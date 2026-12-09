@@ -36,6 +36,18 @@ export interface DocumentStatsResponse {
   unprocessed_count: number;
 }
 
+export interface DocumentPreviewResponse {
+  document_id: number;
+  title: string;
+  file_type: string;
+  file_size: number;
+  processed: boolean;
+  total_characters: number;
+  total_chunks?: number;
+  truncated: boolean;
+  preview_text: string;
+}
+
 export interface DocumentFilters {
   skip?: number;
   limit?: number;
@@ -224,6 +236,20 @@ class DocumentApiService {
       // Ném lỗi ra để component gọi hàm này có thể hiển thị thông báo
       this.handleError(error);
       throw error;
+    }
+  }
+
+  async getDocumentPreview(
+    documentId: string,
+    maxChars: number = 8000
+  ): Promise<DocumentPreviewResponse> {
+    try {
+      const res = await this.axiosInstance.get<DocumentPreviewResponse>(
+        `/documents/${documentId}/preview?max_chars=${maxChars}`
+      );
+      return res.data;
+    } catch (error) {
+      this.handleError(error);
     }
   }
 

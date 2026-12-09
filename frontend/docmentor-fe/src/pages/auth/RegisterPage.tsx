@@ -32,8 +32,9 @@ const RegisterPage: React.FC = () => {
         state: { message: "Đăng ký thành công! Vui lòng đăng nhập." },
       });
     } catch (err: any) {
-      // Bắt lỗi từ API (ví dụ: email đã tồn tại)
-      setError(err.message || "Đăng ký thất bại. Vui lòng thử lại.");
+      // Capture backend error details
+      const backendMsg = err.response?.data?.detail || err.message;
+      setError(backendMsg || "Đăng ký thất bại. Vui lòng thử lại.");
     } finally {
       setIsLoading(false);
     }

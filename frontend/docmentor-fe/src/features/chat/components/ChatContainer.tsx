@@ -184,7 +184,11 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
             setMessages((prev) =>
               prev.map((msg) =>
                 msg.id === tempAiMsgId
-                  ? { ...msg, text: "DocMentor đang học tài liệu... ⏳", status: "loading" }
+                  ? {
+                      ...msg,
+                      text: "⏳ Tài liệu vừa tải lên đang được AI lập chỉ mục (khoảng vài giây). Vui lòng gửi lại câu hỏi sau giây lát!",
+                      status: "sent",
+                    }
                   : msg
               )
             );
@@ -306,18 +310,18 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
         (data) => {
           // XỬ LÝ TỪNG CHUNK DỮ LIỆU
           if (data.is_processing) {
-            // Trường hợp tài liệu đang được học
             setMessages((prev) =>
               prev.map((msg) =>
                 msg.id === aiMessageId
-                  ? { ...msg, text: "DocMentor đang nạp tài liệu vào bộ nhớ để trả lời chính xác nhất... ⏳", status: "loading" }
+                  ? {
+                      ...msg,
+                      text: "⏳ Tài liệu vừa tải lên đang được AI lập chỉ mục (khoảng vài giây). Vui lòng gửi lại câu hỏi sau giây lát!",
+                      status: "sent",
+                    }
                   : msg
               )
             );
-            
-            setTimeout(() => {
-              handleSendMessage(messageText, undefined); // Thử lại sau 4s
-            }, 4000);
+            setIsReplying(false);
             return;
           }
 

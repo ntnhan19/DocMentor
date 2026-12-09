@@ -20,7 +20,7 @@ export const SummaryViewer: React.FC<SummaryViewerProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#141126] border-t border-white/5 animate-slide-up">
+    <div className="flex flex-col h-full bg-[#0d0d12] border-t border-white/[0.07] animate-fade-in">
       <div className="flex items-center justify-between p-3 border-b border-white/5">
         <h4 className="text-xs font-bold text-green-400 uppercase">
           Tóm tắt tài liệu

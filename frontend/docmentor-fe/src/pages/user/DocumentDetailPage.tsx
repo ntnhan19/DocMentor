@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { FiArrowLeft, FiAlertCircle, FiFileText, FiCpu } from "react-icons/fi";
+import { FiArrowLeft, FiAlertCircle, FiCpu } from "react-icons/fi";
 import { documentService } from "@/services/document/documentService";
 import { Document } from "@/types/document.types";
 import { DocumentViewer } from "@/features/documents/components/user/DocumentViewer";
@@ -40,12 +40,9 @@ const DocumentDetailPage: React.FC = () => {
   // --- LOADING STATE ---
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-[#0f0e1a]">
-        <div className="relative w-16 h-16">
-          <div className="absolute top-0 left-0 w-full h-full border-4 rounded-full border-primary/30"></div>
-          <div className="absolute top-0 left-0 w-full h-full border-4 border-t-4 rounded-full border-t-primary animate-spin"></div>
-        </div>
-        <p className="mt-4 font-medium text-gray-400 animate-pulse">
+      <div className="flex flex-col items-center justify-center min-h-[75vh] bg-transparent">
+        <div className="w-12 h-12 border-2 rounded-full border-white/10 border-t-indigo-400 animate-spin" />
+        <p className="mt-4 text-sm font-medium text-zinc-400 animate-pulse">
           Đang tải dữ liệu...
         </p>
       </div>
@@ -55,7 +52,7 @@ const DocumentDetailPage: React.FC = () => {
   // --- ERROR STATE ---
   if (error || !document) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-[#0f0e1a] gap-6 p-4">
+      <div className="flex flex-col items-center justify-center min-h-[75vh] bg-transparent gap-6 p-4">
         <div className="p-6 rounded-full bg-red-500/10 ring-1 ring-red-500/30">
           <FiAlertCircle className="w-12 h-12 text-red-500" />
         </div>
@@ -78,20 +75,16 @@ const DocumentDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#0f0e1a] pb-12 animate-fade-in">
+    <div className="min-h-full bg-transparent pb-12 animate-fade-in">
       {/* 1. TOP NAVIGATION & BANNER */}
-      <div className="relative pt-6 pb-12 overflow-hidden bg-gradient-to-b from-[#1A162D] to-[#0f0e1a] border-b border-white/5">
-        {/* Background Decorations */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-[100px] translate-x-1/3 -translate-y-1/3 pointer-events-none"></div>
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-secondary/10 rounded-full blur-[80px] -translate-x-1/3 translate-y-1/3 pointer-events-none"></div>
-
-        <div className="relative px-4 mx-auto max-w-7xl md:px-6 lg:px-8">
+      <div className="relative pt-4 pb-10 mb-6 overflow-hidden bg-[#111117]/80 rounded-3xl border border-white/[0.08]">
+        <div className="relative px-6 mx-auto max-w-7xl">
           {/* Back Button */}
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 mb-6 text-sm font-medium text-gray-400 transition-colors hover:text-white group w-fit"
+            className="flex items-center gap-2 mb-5 text-sm font-medium text-zinc-400 transition-colors hover:text-white group w-fit"
           >
-            <div className="p-1.5 rounded-full bg-white/5 group-hover:bg-primary/20 transition-colors">
+            <div className="p-1.5 rounded-full bg-white/[0.06] group-hover:bg-indigo-500/20 transition-colors">
               <FiArrowLeft className="w-4 h-4" />
             </div>
             Quay lại thư viện
@@ -101,51 +94,36 @@ const DocumentDetailPage: React.FC = () => {
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3 mb-3">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-primary/20 text-primary border border-primary/20 uppercase tracking-wide">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 uppercase tracking-wide">
                   {document.type}
                 </span>
                 {document.processed && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-green-500/10 text-green-400 border border-green-500/20">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                     <FiCpu className="w-3 h-3" /> AI Ready
                   </span>
                 )}
               </div>
-              <h1 className="text-2xl font-bold leading-tight text-white md:text-4xl line-clamp-2">
+              <h1 className="text-2xl font-bold leading-tight text-zinc-100 md:text-3xl line-clamp-2">
                 {document.title}
               </h1>
-              <p className="max-w-3xl mt-2 text-base text-gray-400 line-clamp-2">
-                {document.summary || "Chưa có bản tóm tắt cho tài liệu này."}
+              <p className="max-w-3xl mt-2 text-sm text-zinc-400 line-clamp-2">
+                {document.summary || "Xem trực tiếp bản gốc hoặc nội dung cấu trúc mà AI trích xuất bên dưới."}
               </p>
-            </div>
-
-            {/* Quick Actions (Desktop) */}
-            <div className="flex-shrink-0 hidden gap-3 mt-4 md:flex md:mt-0">
-              {/* Nút này có thể mở modal chat hoặc scroll xuống */}
             </div>
           </div>
         </div>
       </div>
 
       {/* 2. MAIN CONTENT */}
-      <div className="px-4 mx-auto -mt-8 max-w-7xl md:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* LEFT COLUMN: VIEWER (8/12) */}
-          <div className="lg:col-span-8 animate-slide-up">
-            <div className="overflow-hidden bg-[#141126] border rounded-2xl border-white/10 shadow-2xl h-[80vh] flex flex-col">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-white/5 bg-[#1A162D]/50 backdrop-blur-sm">
-                <div className="flex items-center gap-2 text-sm text-gray-300">
-                  <FiFileText className="text-primary" />
-                  <span className="font-medium">Xem trước tài liệu</span>
-                </div>
-              </div>
-              <div className="flex-1 bg-gray-900/50">
-                <DocumentViewer document={document} />
-              </div>
-            </div>
+          <div className="lg:col-span-8">
+            <DocumentViewer document={document} heightClass="h-[78vh]" />
           </div>
 
           {/* RIGHT COLUMN: META & ACTIONS (4/12) */}
-          <div className="space-y-6 lg:col-span-4 animate-slide-up [animation-delay:200ms]">
+          <div className="space-y-6 lg:col-span-4">
             <DocumentMeta document={document} />
           </div>
         </div>

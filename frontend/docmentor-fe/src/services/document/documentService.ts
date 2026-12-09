@@ -153,6 +153,22 @@ export const documentService = {
     }
   },
 
+  getDocumentPreview: async (id: string, maxChars: number = 8000) => {
+    if (USE_MOCK_MODE) {
+      return {
+        document_id: Number(id) || 0,
+        title: "Mock Preview",
+        file_type: "txt",
+        file_size: 120,
+        processed: true,
+        total_characters: 120,
+        truncated: false,
+        preview_text: "Mock preview content",
+      };
+    }
+    return await documentApiService.getDocumentPreview(id, maxChars);
+  },
+
   renameDocument: async (
     documentId: string,
     newTitle: string

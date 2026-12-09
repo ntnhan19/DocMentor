@@ -9,11 +9,11 @@ const UserLayout: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-black">
-      {/* Decorative subtle highlights (Low opacity white/gray instead of purple) */}
+    <div className="relative min-h-screen overflow-hidden bg-[#09090b] text-zinc-100">
+      {/* Subtle ambient depth glows */}
       <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-[-10%] right-[-10%] w-[600px] h-[600px] bg-white/[0.03] rounded-full blur-[120px]"></div>
-        <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-white/[0.02] rounded-full blur-[100px]"></div>
+        <div className="absolute top-[-15%] left-1/2 -translate-x-1/2 w-[760px] h-[420px] bg-indigo-500/[0.06] rounded-full blur-[130px]"></div>
+        <div className="absolute bottom-[-15%] left-[-10%] w-[500px] h-[500px] bg-sky-500/[0.03] rounded-full blur-[120px]"></div>
       </div>
 
       {/* Header cố định */}

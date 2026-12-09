@@ -14,6 +14,14 @@ __pycache__/
 .env.*
 *.env
 .env.local
+!.env.example
+!backend/.env.example
+!frontend/docmentor-fe/.env.example
+*.pem
+*.key
+*service-account*.json
+*credentials*.json
+Tai_Lieu_Test_*.pdf
 .vscode/
 .idea/
 *.swp
@@ -22,6 +30,8 @@ __pycache__/
 # Node / Frontend
 # ===============================
 frontend/node_modules/
+frontend/docmentor-fe/node_modules/
+frontend/docmentor-fe/dist/
 frontend/.next/
 frontend/dist/
 frontend/build/
@@ -34,9 +44,12 @@ frontend/.env.production.local
 # ===============================
 # Python / FastAPI backend
 # ===============================
+.venv/
+venv/
 backend/venv/
 backend/.venv/
 backend/venv_support/
+backend/exports/
 backend/env/
 backend/__pycache__/
 backend/.pytest_cache/

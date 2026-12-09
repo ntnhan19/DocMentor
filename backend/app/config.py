@@ -1,4 +1,4 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from functools import lru_cache
 from pathlib import Path
 
@@ -16,20 +16,24 @@ class Settings(BaseSettings):
     
     # GEMINI API
     GEMINI_API_KEY: str
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+    GEMINI_LITE_MODEL: str = "gemini-3.5-flash-lite"
+    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
     
     # Pinecone
     PINECONE_API_KEY: str
     PINECONE_INDEX_NAME: str
     PINECONE_ENVIRONMENT: str = "us-east-1"
+    PINECONE_RERANK_MODEL: str = "bge-reranker-v2-m3"
     
     # File Upload
     UPLOAD_DIR: str = "uploads"
     MAX_FILE_SIZE: int = 52428800  # 50MB
-    ALLOWED_EXTENSIONS: str = ".pdf,.docx,.txt"
+    ALLOWED_EXTENSIONS: str = ".pdf,.docx,.txt,.png,.jpg,.jpeg,.webp"
     
-    # Supabase
-    SUPABASE_URL: str
-    SUPABASE_KEY: str
+    # Supabase (optional - chỉ cần khi upload file)
+    SUPABASE_URL: str = ""
+    SUPABASE_KEY: str = ""
     SUPABASE_BUCKET: str = "documents"
     
     # Environment
@@ -38,9 +42,11 @@ class Settings(BaseSettings):
     # Frontend URL (optional)
     FRONTEND_URL: str = ""
     
-    class Config:
-        env_file = str(Path(__file__).resolve().parent.parent / ".env")
-        case_sensitive = True
+    model_config = SettingsConfigDict(
+        env_file=str(Path(__file__).resolve().parent.parent / ".env"),
+        case_sensitive=True,
+        extra="ignore",
+    )
 
 @lru_cache()
 def get_settings():

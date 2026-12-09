@@ -147,18 +147,18 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
 
   return (
     <aside
-      className={`fixed top-16 right-0 bottom-0 w-80 bg-black border-l border-white/5 z-30 transition-transform duration-300 shadow-2xl flex flex-col ${
+      className={`fixed top-16 right-0 bottom-0 w-80 bg-[#0d0d12] border-l border-white/[0.07] z-30 transition-transform duration-300 shadow-2xl flex flex-col ${
         isOpen ? "translate-x-0" : "translate-x-full"
       }`}
     >
       {/* HEADER */}
-      <div className="flex items-center justify-between px-5 h-14 border-b border-white/5 bg-black flex-shrink-0">
-        <h3 className="flex items-center gap-2 text-[10px] font-bold tracking-[0.15em] text-white/30 uppercase">
-          <FiCpu className="text-white/40" /> Công cụ AI
+      <div className="flex items-center justify-between px-5 h-14 border-b border-white/[0.07] bg-[#0d0d12] flex-shrink-0">
+        <h3 className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-zinc-400 uppercase">
+          <FiCpu className="text-indigo-400" /> Công cụ AI
         </h3>
         <button
           onClick={onClose}
-          className="p-2 text-white/20 hover:text-white rounded-xl hover:bg-white/5 transition-all"
+          className="p-2 text-zinc-400 hover:text-white rounded-xl hover:bg-white/[0.06] transition-all"
         >
           <FiX size={16} />
         </button>
@@ -198,16 +198,24 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
       {!isAnalyzing && activeTool === "none" && (
         <>
           {/* TABS */}
-          <div className="flex p-2 bg-white/[0.02] border-b border-white/5 flex-shrink-0">
+          <div className="flex gap-1 p-2 bg-[#121219] border-b border-white/[0.07] flex-shrink-0">
             <button
               onClick={() => setActiveTab("context")}
-              className={`flex-1 py-1.5 text-[11px] font-bold uppercase rounded-lg transition-all ${activeTab === "context" ? "bg-white text-black shadow-lg" : "text-white/30 hover:text-white/60"}`}
+              className={`flex-1 py-2 text-[11px] font-semibold uppercase rounded-lg transition-all border ${
+                activeTab === "context"
+                  ? "bg-zinc-800 text-zinc-100 border-white/10 shadow-sm"
+                  : "border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.03]"
+              }`}
             >
               Ngữ cảnh ({selectedDocuments.length})
             </button>
             <button
               onClick={() => setActiveTab("library")}
-              className={`flex-1 py-1.5 text-[11px] font-bold uppercase rounded-lg transition-all ${activeTab === "library" ? "bg-white text-black shadow-lg" : "text-white/30 hover:text-white/60"}`}
+              className={`flex-1 py-2 text-[11px] font-semibold uppercase rounded-lg transition-all border ${
+                activeTab === "library"
+                  ? "bg-zinc-800 text-zinc-100 border-white/10 shadow-sm"
+                  : "border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.03]"
+              }`}
             >
               + Thêm mới
             </button>
@@ -219,9 +227,16 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
                 {/* Selected Documents */}
                 <div className="space-y-3">
                   {selectedDocuments.length === 0 ? (
-                    <div className="py-10 text-center border border-dashed border-white/5 rounded-2xl bg-white/[0.02]">
-                      <p className="text-[11px] text-white/20">
-                        Chưa có tài liệu nào
+                    <div
+                      onClick={() => setActiveTab("library")}
+                      className="py-9 px-4 text-center border border-dashed border-white/10 hover:border-indigo-500/35 rounded-2xl bg-[#14141c]/60 hover:bg-[#161621] cursor-pointer transition-all"
+                    >
+                      <FiFileText className="w-6 h-6 mx-auto mb-2.5 text-zinc-500" />
+                      <p className="text-[13px] font-medium text-zinc-300">
+                        Chưa chọn tài liệu nào
+                      </p>
+                      <p className="text-[11px] text-indigo-400 mt-1">
+                        Bấm để chọn hoặc tải tài liệu lên →
                       </p>
                     </div>
                   ) : (
@@ -256,24 +271,24 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
                 </div>
 
                 {/* AI Tools Area */}
-                <div className="pt-6 border-t border-white/5">
-                  <h4 className="mb-4 text-[10px] font-bold text-white/20 uppercase tracking-widest">
+                <div className="pt-6 border-t border-white/[0.07]">
+                  <h4 className="mb-3.5 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
                     Gợi ý tác vụ AI
                   </h4>
                   <div className="grid gap-3">
                     <button
                       onClick={handleGenerateSummary}
                       disabled={selectedDocuments.length === 0}
-                      className="flex items-center gap-4 p-4 transition-all apple-glass rounded-2xl hover:bg-white/5 group disabled:opacity-30 disabled:cursor-not-allowed group border border-white/5"
+                      className="flex items-center gap-3.5 p-3.5 transition-all bg-[#14141c] rounded-2xl hover:bg-[#191924] hover:border-indigo-500/30 group disabled:opacity-45 disabled:cursor-not-allowed border border-white/[0.08]"
                     >
-                      <div className="p-2.5 bg-white/5 text-white/60 rounded-xl group-hover:bg-white group-hover:text-black transition-all duration-300">
+                      <div className="p-2.5 bg-indigo-500/10 text-indigo-400 rounded-xl group-hover:bg-indigo-500 group-hover:text-white transition-all duration-200">
                         <FiList size={16} />
                       </div>
                       <div className="text-left">
-                        <span className="block text-[13px] font-semibold text-white/90">
+                        <span className="block text-[13px] font-semibold text-zinc-100">
                           Tóm tắt nhanh
                         </span>
-                        <span className="text-[10px] text-white/30 font-medium">
+                        <span className="text-[11px] text-zinc-400 font-normal">
                           Phân tích nội dung chính
                         </span>
                       </div>
@@ -282,16 +297,16 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
                     <button
                       onClick={handleGenerateQuiz}
                       disabled={selectedDocuments.length === 0}
-                      className="flex items-center gap-4 p-4 transition-all apple-glass rounded-2xl hover:bg-white/5 group disabled:opacity-30 disabled:cursor-not-allowed group border border-white/5"
+                      className="flex items-center gap-3.5 p-3.5 transition-all bg-[#14141c] rounded-2xl hover:bg-[#191924] hover:border-indigo-500/30 group disabled:opacity-45 disabled:cursor-not-allowed border border-white/[0.08]"
                     >
-                      <div className="p-2.5 bg-white/5 text-white/60 rounded-xl group-hover:bg-white group-hover:text-black transition-all duration-300">
+                      <div className="p-2.5 bg-sky-500/10 text-sky-400 rounded-xl group-hover:bg-sky-500 group-hover:text-white transition-all duration-200">
                         <FiCheckSquare size={16} />
                       </div>
                       <div className="text-left">
-                        <span className="block text-[13px] font-semibold text-white/90">
+                        <span className="block text-[13px] font-semibold text-zinc-100">
                           Tạo Quiz ôn tập
                         </span>
-                        <span className="text-[10px] text-white/30 font-medium">
+                        <span className="text-[11px] text-zinc-400 font-normal">
                           Kiểm tra lại kiến thức
                         </span>
                       </div>
@@ -312,12 +327,12 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
                     onChange={handleUpload}
                     accept=".pdf,.docx,.txt"
                   />
-                  <FiUploadCloud className="w-8 h-8 mx-auto mb-3 text-white/20 group-hover:text-white transition-colors" />
-                  <p className="text-[13px] font-semibold text-white/80">Tải lên tài liệu</p>
-                  <p className="text-[10px] text-white/20 mt-1">PDF, DOCX, TXT</p>
+                  <FiUploadCloud className="w-8 h-8 mx-auto mb-3 text-indigo-400 group-hover:scale-105 transition-transform" />
+                  <p className="text-[13px] font-semibold text-zinc-100">Tải lên tài liệu</p>
+                  <p className="text-[11px] text-zinc-400 mt-1">PDF, DOCX, TXT</p>
                 </label>
                 <div>
-                  <h4 className="mb-4 text-[10px] font-bold text-white/20 uppercase tracking-widest">
+                  <h4 className="mb-3.5 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
                     Thư viện sẵn có
                   </h4>
                   <div className="space-y-2">

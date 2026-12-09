@@ -4,12 +4,6 @@ import path from "path";
 
 export default defineConfig({
   plugins: [react()],
-  
-  // ❌ XÓA HOẶC COMMENT ĐOẠN NÀY ĐI
-  // define: {
-  //   'import.meta.env.VITE_GOOGLE_CLIENT_ID': JSON.stringify("..."),
-  //   'import.meta.env.VITE_API_BASE_URL': JSON.stringify("http://127.0.0.1:8000"),
-  // }
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -20,6 +14,20 @@ export default defineConfig({
       "@utils": path.resolve(__dirname, "./src/utils"),
       "@types": path.resolve(__dirname, "./src/types"),
       "@store": path.resolve(__dirname, "./src/store"),
+    },
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+          if (id.includes("pdfjs-dist") || id.includes("react-pdf")) return "pdf-vendor";
+          if (id.includes("recharts") || id.includes("d3-")) return "charts-vendor";
+          if (id.includes("mammoth")) return "docx-vendor";
+          if (id.includes("framer-motion")) return "motion-vendor";
+          if (id.includes("react-markdown") || id.includes("remark") || id.includes("micromark")) return "markdown-vendor";
+        },
+      },
     },
   },
 });

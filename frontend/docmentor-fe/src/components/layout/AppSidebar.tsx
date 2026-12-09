@@ -229,10 +229,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         onClick={() =>
           !isEditing && !showDelete && chatProps?.onSelectConversation(conv.id)
         }
-        className={`group relative p-2.5 rounded-2xl cursor-pointer transition-all duration-300 border ${
+        className={`group relative p-2.5 rounded-2xl cursor-pointer transition-all duration-200 border ${
           isActive
-            ? "bg-white text-black border-white/20 shadow-xl shadow-white/5"
-            : "bg-transparent border-transparent hover:bg-white/5"
+            ? "bg-zinc-800/90 text-zinc-100 border-indigo-500/30 shadow-md"
+            : "bg-transparent border-transparent hover:bg-white/[0.04]"
         }`}
       >
         {/* DELETE CONFIRM OVERLAY */}
@@ -265,10 +265,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           <div
             className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center mt-0.5 transition-colors ${
               isActive 
-                ? "bg-black text-white" 
+                ? "bg-indigo-500/20 text-indigo-300 border border-indigo-500/30" 
                 : isTemp 
-                  ? "bg-white/5 text-white/40 animate-pulse" 
-                  : "bg-white/10 text-white/70 group-hover:text-white"
+                  ? "bg-white/5 text-zinc-500 animate-pulse" 
+                  : "bg-white/[0.06] text-zinc-400 group-hover:text-zinc-200"
             }`}
           >
             <HiOutlineChatBubbleLeftRight className="w-4 h-5" />
@@ -296,7 +296,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               <>
                 <div className="flex items-center justify-between">
                   <h3
-                    className={`text-[13px] truncate pr-12 ${isActive ? "text-black font-semibold" : "text-white/70 group-hover:text-white"}`}
+                    className={`text-[13px] truncate pr-12 ${isActive ? "text-zinc-100 font-semibold" : "text-zinc-300 group-hover:text-white"}`}
                   >
                     {conv.title}
                   </h3>
@@ -304,17 +304,17 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   {isPinned && (
                     <TbPin
                       size={12}
-                      className={`${isActive ? "text-black/60" : "text-white/40"} absolute top-0.5 right-0`}
+                      className={`${isActive ? "text-indigo-400" : "text-zinc-500"} absolute top-0.5 right-0`}
                     />
                   )}
                 </div>
 
                 <div className="flex items-center gap-2 mt-1">
-                  <span className={`text-[10px] ${isActive ? "text-black/40" : "text-white/30"}`}>
+                  <span className={`text-[10px] ${isActive ? "text-zinc-400" : "text-zinc-500"}`}>
                     {formatDate(conv.updatedAt || conv.createdAt)}
                   </span>
                   {docCount > 0 && (
-                    <span className={`flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full border ${isActive ? "text-black/60 border-black/10" : "text-white/50 bg-white/5 border-white/10"}`}>
+                    <span className={`flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full border ${isActive ? "text-indigo-300 bg-indigo-500/10 border-indigo-500/20" : "text-zinc-400 bg-white/5 border-white/10"}`}>
                       <FiFileText size={10} /> {docCount}
                     </span>
                   )}
@@ -359,18 +359,18 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   // --- RENDER MAIN ---
   return (
     <aside
-      className={`fixed top-16 left-0 h-[calc(100vh-4rem)] bg-black border-r border-white/5 z-30 transition-transform duration-300 w-72 flex flex-col
+      className={`fixed top-16 left-0 h-[calc(100vh-4rem)] bg-[#0d0d12] border-r border-white/[0.07] z-30 transition-transform duration-300 w-72 flex flex-col
         ${isOpen ? "translate-x-0" : "-translate-x-full"}
       `}
     >
       {/* 1. HEADER SIDEBAR */}
-      <div className="flex items-center justify-between flex-shrink-0 px-5 border-b h-14 border-white/5">
-        <span className="text-[10px] font-bold tracking-[0.15em] text-white/30 uppercase">
+      <div className="flex items-center justify-between flex-shrink-0 px-5 border-b h-14 border-white/[0.07]">
+        <span className="text-[11px] font-semibold tracking-[0.14em] text-zinc-400 uppercase">
           Menu Chính
         </span>
         <button
           onClick={onClose}
-          className="p-2 text-white/30 rounded-xl hover:text-white hover:bg-white/5 transition-all"
+          className="p-2 text-zinc-400 rounded-xl hover:text-white hover:bg-white/[0.06] transition-all"
         >
           <FiSidebar size={15} className="transform rotate-180" />
         </button>
@@ -391,59 +391,66 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               path: "/user/chat",
               icon: <HiOutlineChatBubbleLeftRight size={18} />,
             },
-          ].map((item) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-[14px] transition-all ${
-                location.pathname.startsWith(item.path) 
-                  ? "bg-white text-black font-semibold shadow-xl" 
-                  : "text-white/50 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              <span className={location.pathname.startsWith(item.path) ? "text-black" : "text-inherit"}>
-                {item.icon}
-              </span>
-              {item.label}
-            </Link>
-          ))}
+          ].map((item) => {
+            const active = location.pathname.startsWith(item.path);
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-[14px] transition-all border ${
+                  active
+                    ? "bg-zinc-800/90 text-zinc-100 font-semibold border-white/10 shadow-sm"
+                    : "border-transparent text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]"
+                }`}
+              >
+                <span className={active ? "text-indigo-400" : "text-inherit"}>
+                  {item.icon}
+                </span>
+                {item.label}
+              </Link>
+            );
+          })}
           <Link
             to="/user/settings"
-            className="flex items-center gap-3 px-4 py-2.5 mx-0 text-[14px] text-white/40 transition-all rounded-xl hover:text-white hover:bg-white/5"
+            className={`flex items-center gap-3 px-4 py-2.5 mx-0 text-[14px] transition-all rounded-xl border ${
+              location.pathname.startsWith("/user/settings")
+                ? "bg-zinc-800/90 text-zinc-100 font-semibold border-white/10"
+                : "border-transparent text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]"
+            }`}
           >
-            <FiSettings size={18} /> Cài đặt
+            <FiSettings size={18} className={location.pathname.startsWith("/user/settings") ? "text-indigo-400" : ""} /> Cài đặt
           </Link>
         </nav>
       </div>
 
-      <div className="h-px mx-6 bg-white/5"></div>
+      <div className="h-px mx-5 bg-white/[0.07]"></div>
 
       {/* 3. Chat History */}
       {chatProps ? (
         <div className="flex flex-col flex-1 min-h-0">
           <div className="px-5 py-4">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="flex items-center gap-2 text-[10px] font-bold tracking-[0.15em] text-white/30 uppercase">
-                <RiChatHistoryLine size={14} /> Lịch sử ({chatProps.conversations.length})
+              <h2 className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.12em] text-zinc-400 uppercase">
+                <RiChatHistoryLine size={14} className="text-indigo-400" /> Lịch sử ({chatProps.conversations.length})
               </h2>
               <button
                 onClick={chatProps.onNewConversation}
-                className="p-2 bg-white text-black rounded-full hover:bg-white/90 transition-transform active:scale-95 shadow-lg shadow-white/5"
+                className="p-2 bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 rounded-xl hover:bg-indigo-500 hover:text-white transition-all active:scale-95"
                 title="Chat mới"
               >
-                <FiPlus size={16} />
+                <FiPlus size={15} />
               </button>
             </div>
             {/* Search */}
             <div className="relative">
               <input
                 type="text"
-                placeholder="Tìm kiếm..."
+                placeholder="Tìm kiếm cuộc trò chuyện..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-white/[0.03] border border-white/5 rounded-xl py-2.5 pl-9 pr-3 text-[13px] text-white focus:bg-white/[0.06] focus:outline-none placeholder:text-white/20 transition-all focus:border-white/10"
+                className="w-full bg-[#15151d] border border-white/[0.08] rounded-xl py-2.5 pl-9 pr-3 text-[13px] text-zinc-100 focus:bg-[#191923] focus:outline-none placeholder:text-zinc-500 transition-all focus:border-indigo-500/40"
               />
-              <div className="absolute left-3 top-3 text-white/20">
+              <div className="absolute left-3 top-3 text-zinc-500">
                 <svg
                   className="w-4 h-4"
                   fill="none"
@@ -482,7 +489,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 };
                 return (
                   <div key={key}>
-                    <div className="px-3 py-2 text-[10px] font-bold text-white/20 uppercase sticky top-0 bg-black/95 backdrop-blur-sm z-10">
+                    <div className="px-3 py-2 text-[10px] font-bold text-zinc-500 uppercase sticky top-0 bg-[#0d0d12]/95 backdrop-blur-sm z-10">
                       {labels[key]}
                     </div>
                     <div className="space-y-1.5 px-0.5">
@@ -503,10 +510,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       )}
 
       {/* 4. User Profile */}
-      <div className="p-4 mt-auto border-t border-white/5 bg-black">
-        <div className="flex items-center gap-3 p-2.5 transition-all cursor-pointer rounded-2xl hover:bg-white/5 group border border-transparent hover:border-white/5">
+      <div className="p-4 mt-auto border-t border-white/[0.07] bg-[#0d0d12]">
+        <div className="flex items-center gap-3 p-2.5 transition-all cursor-pointer rounded-2xl hover:bg-white/[0.04] group border border-transparent hover:border-white/[0.07]">
           <div className="w-9 h-9 rounded-full bg-white/10 p-[1px]">
-            <div className="w-full h-full rounded-full bg-black flex items-center justify-center overflow-hidden border border-white/5">
+            <div className="w-full h-full rounded-full bg-[#15151d] flex items-center justify-center overflow-hidden border border-white/5">
               {avatarSrc ? (
                 <img src={avatarSrc} className="object-cover w-full h-full" />
               ) : (
@@ -515,10 +522,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             </div>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-[13px] font-semibold text-white/90 truncate">
+            <p className="text-[13px] font-semibold text-zinc-100 truncate">
               {displayName}
             </p>
-            <p className="text-[10px] text-white/30 truncate font-medium">{user?.email}</p>
+            <p className="text-[11px] text-zinc-400 truncate font-medium">{user?.email}</p>
           </div>
           <button
             onClick={handleLogout}

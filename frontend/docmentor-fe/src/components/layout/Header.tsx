@@ -51,8 +51,8 @@ const Header: React.FC<HeaderProps> = ({ hideAuthButtons }) => {
     // ✅ FIX 1: h-16 cố định chiều cao
     // ✅ FIX 2: bg-[#100D20] đặc (không trong suốt) để che nội dung khi scroll
     <header
-      className={`fixed top-0 left-0 right-0 z-50 h-16 transition-all duration-300 border-b border-white/5 apple-glass ${
-        isScrolled ? "shadow-2xl shadow-black/40" : ""
+      className={`fixed top-0 left-0 right-0 z-50 h-16 transition-all duration-300 border-b border-white/[0.07] bg-[#0d0d12]/85 backdrop-blur-xl ${
+        isScrolled ? "shadow-2xl shadow-black/50" : ""
       }`}
     >
       <div className="w-full h-full px-4 lg:px-8">
@@ -75,7 +75,7 @@ const Header: React.FC<HeaderProps> = ({ hideAuthButtons }) => {
           {/* CENTER: Navigation */}
           <div className="items-center justify-center flex-1 hidden md:flex">
             {user && (
-              <nav className="flex items-center gap-1 p-1 bg-white/[0.03] border border-white/5 rounded-xl">
+              <nav className="flex items-center gap-1 p-1 bg-[#15151d] border border-white/[0.07] rounded-xl">
                 {menuItems.map((item) => {
                   const isActive = location.pathname.startsWith(item.path);
                   return (
@@ -84,8 +84,8 @@ const Header: React.FC<HeaderProps> = ({ hideAuthButtons }) => {
                       onClick={() => navigate(item.path)}
                       className={`px-5 py-1.5 text-[13px] font-medium rounded-lg transition-all ${
                         isActive
-                          ? "bg-white text-black shadow-md"
-                          : "text-white/40 hover:text-white/90 hover:bg-white/5"
+                          ? "bg-zinc-800 text-zinc-100 border border-white/10 shadow-sm"
+                          : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]"
                       }`}
                     >
                       {item.label}
@@ -101,10 +101,10 @@ const Header: React.FC<HeaderProps> = ({ hideAuthButtons }) => {
             {user ? (
               <div className="relative flex items-center gap-3 pl-6 group">
                 <div className="hidden text-right lg:block">
-                  <p className="text-sm font-semibold leading-none text-white/90">
+                  <p className="text-sm font-semibold leading-none text-zinc-100">
                     {user.full_name}
                   </p>
-                  <p className="text-[11px] text-white/30 mt-1 font-medium">{user.email}</p>
+                  <p className="text-[11px] text-zinc-400 mt-1 font-medium">{user.email}</p>
                 </div>
                 <div className="w-9 h-9 rounded-full p-[1px] bg-white/10 cursor-pointer hover:bg-white/20 transition-colors">
                   <div className="w-full h-full rounded-full bg-black flex items-center justify-center overflow-hidden border border-white/5">
